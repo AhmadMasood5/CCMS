@@ -42,7 +42,7 @@ export default function Login() {
         <button className="btn" type="submit" disabled={busy}>{busy ? 'Logging in…' : 'Log in'}</button>
       </form>
       <p className="auth-switch">First time here? <Link to="/register">Create a student account</Link></p>
-      <p className="demo-note">Demo accounts: log in as <b>admin</b> with password <b>admin123</b>, or as student <b>FA23-BSE-001</b> with <b>student123</b>.</p>
+      <p className="demo-note">Demo accounts: log in as <b>admin</b> with the <b>ADMIN_PASSWORD</b> value, or as student <b>FA23-BSE-001</b> with <b>student123</b>.</p>
     </AuthLayout>
   );
 }

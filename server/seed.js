@@ -1,4 +1,5 @@
 // Resets the database and loads demo data for the presentation.  Run: npm run seed
+import 'dotenv/config';
 import { openDb, initDb, hashPassword } from './db.js';
 
 const students = [['Ali Raza', 'FA23-BSE-001'], ['Ayesha Khan', 'FA23-BSE-002'], ['Hamza Tariq', 'FA23-BSE-003']];
@@ -13,7 +14,7 @@ const complaints = [
 ];
 
 const db = openDb();
-initDb(db);
+initDb(db, process.env.ADMIN_PASSWORD);
 const ids = students.map(([name, reg]) => Number(
   db.prepare("INSERT INTO users (full_name, reg_no, password, role) VALUES (?,?,?, 'student')")
     .run(name, reg, hashPassword('student123')).lastInsertRowid));
@@ -31,4 +32,4 @@ for (const [s, cat, loc, title, desc, pri, status, remark] of complaints) {
   }
 }
 db.close();
-console.log('Demo data loaded. Admin: admin/admin123 | Students: FA23-BSE-001..003 / student123');
+console.log('Demo data loaded. Admin: admin / ADMIN_PASSWORD | Students: FA23-BSE-001..003 / student123');

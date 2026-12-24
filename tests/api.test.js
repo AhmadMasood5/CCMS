@@ -9,7 +9,7 @@ let server, base;
 
 beforeEach(async () => {
   const db = openDb(':memory:');
-  initDb(db);
+  initDb(db, 'test-admin-password');
   server = createApp(db).listen(0);
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${server.address().port}/api`;
@@ -60,7 +60,7 @@ test('TC-02 student can submit a complaint', async () => {
 test('TC-03 admin can update complaint status', async () => {
   const token = await studentToken();
   await call('/complaints', { method: 'POST', body: complaint(), token });
-  const admin = (await login('admin', 'admin123')).body.token;
+  const admin = (await login('admin', 'test-admin-password')).body.token;
   const r = await call('/admin/complaints/1/status',
     { method: 'PUT', body: { status: 'Resolved', remarks: 'Fan replaced' }, token: admin });
   assert.equal(r.status, 200);
@@ -75,7 +75,7 @@ test('TC-04 summary report shows correct totals', async () => {
   const token = await studentToken();
   await call('/complaints', { method: 'POST', body: complaint(), token });
   await call('/complaints', { method: 'POST', body: complaint({ category_id: 5, title: 'WiFi down', location: 'Library' }), token });
-  const admin = (await login('admin', 'admin123')).body.token;
+  const admin = (await login('admin', 'test-admin-password')).body.token;
   const r = await call('/admin/summary', { token: admin });
   assert.equal(r.status, 200);
   assert.equal(r.body.total, 2);

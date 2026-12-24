@@ -22,16 +22,19 @@ export function verifyPassword(password, stored) {
 }
 
 // ---- open / initialise ----
-export function openDb(file = DEFAULT_DB_PATH) {
+export function openDb(file = process.env.DB_PATH
+  ? (path.isAbsolute(process.env.DB_PATH) ? process.env.DB_PATH : path.resolve(here, '..', process.env.DB_PATH))
+  : DEFAULT_DB_PATH) {
   const db = new DatabaseSync(file);
   db.exec('PRAGMA foreign_keys = ON');
   return db;
 }
 
-export function initDb(db) {
+export function initDb(db, adminPassword) {
+  if (!adminPassword) throw new Error('ADMIN_PASSWORD is required.');
   db.exec(readFileSync(path.join(here, 'schema.sql'), 'utf8'));
   db.prepare('INSERT INTO users (full_name, reg_no, password, role) VALUES (?,?,?,?)')
-    .run('System Administrator', 'admin', hashPassword('admin123'), 'admin');
+    .run('System Administrator', 'admin', hashPassword(adminPassword), 'admin');
 }
 
 export function isInitialised(db) {

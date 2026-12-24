@@ -1,4 +1,5 @@
 // Starts the API and serves the built React app (dist/) on http://localhost:5000
+import 'dotenv/config';
 import express from 'express';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -9,16 +10,21 @@ import { createApp } from './app.js';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const db = openDb();
 if (!isInitialised(db)) {
-  initDb(db);
-  console.log('Database created (default admin: admin / admin123).');
+  initDb(db, process.env.ADMIN_PASSWORD);
+  console.log('Database created with the configured admin account.');
 }
 
 const app = createApp(db);
 const dist = path.join(root, 'dist');
 if (existsSync(dist)) {
+  // API routes are registered before static assets and the React fallback.
   app.use(express.static(dist));
-  // send index.html for React Router pages
-  app.use((req, res, next) => (req.method === 'GET' ? res.sendFile(path.join(dist, 'index.html')) : next()));
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      return res.sendFile(path.join(dist, 'index.html'));
+    }
+    return next();
+  });
 }
 
 const PORT = process.env.PORT || 5000;
